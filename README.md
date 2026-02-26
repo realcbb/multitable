@@ -12,12 +12,15 @@
 ## 功能特性
 
 - ✅ 创建/删除表格
-- ✅ 自定义字段（文本、数字、日期、单选、多选）
-- ✅ 表格视图（增删改查、**支持筛选**）
+- ✅ 自定义字段（**文本、数字、日期、单选、多选、图片、语音**）
+- ✅ 字段高级配置（**必填、校验规则、联动规则**）
+- ✅ 表格视图（增删改查、**支持筛选+排序+分页**）
+- ✅ **多字段高级筛选**（支持 AND/OR 逻辑）
 - ✅ 表单视图（填写提交）
 - ✅ **填表任务**（PC 创建任务，生成链接分享给移动端）
 - ✅ **移动端填表页面**（响应式设计，支持微信打开）
-- ✅ 数据导出（待实现）
+- ✅ **数据导出**（CSV格式）
+- ✅ **文件上传**（图片、语音）
 
 ## 快速开始
 
@@ -45,9 +48,12 @@ CREATE TABLE fields (
   id VARCHAR(36) PRIMARY KEY,
   table_id VARCHAR(36) NOT NULL,
   name VARCHAR(255) NOT NULL,
-  type VARCHAR(50) NOT NULL,
+  type VARCHAR(50) NOT NULL, -- text, number, date, single_select, multi_select, image, voice
   options JSON,
   order_index INT DEFAULT 0,
+  required TINYINT DEFAULT 0, -- 0-非必填，1-必填
+  validation JSON, -- 校验规则: {"type": "phone", "min": 1, "max": 100}
+  rules JSON, -- 联动规则
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   deleted TINYINT DEFAULT 0
 );
@@ -85,18 +91,35 @@ docker-compose down
 ### 表格
 - `POST /api/tables` - 创建表格
 - `GET /api/tables` - 获取所有表格
-- `GET /api/tables/{id}` - 获取表格详情
+- `GET /api/tables/{id}` - 获取表格详情（含字段）
 - `DELETE /api/tables/{id}` - 删除表格
+- `GET /api/tables/{id}/export` - 导出数据（CSV）
 
 ### 字段
 - `POST /api/tables/{id}/fields` - 添加字段
+- `PUT /api/fields/{id}` - 更新字段（选项、必填、校验规则、联动规则）
 - `DELETE /api/fields/{id}` - 删除字段
 
 ### 记录
-- `GET /api/tables/{id}/records` - 获取记录
+- `GET /api/tables/{id}/records` - 获取记录（支持分页、筛选、排序）
 - `POST /api/tables/{id}/records` - 创建记录
 - `PUT /api/records/{id}` - 更新记录
 - `DELETE /api/records/{id}` - 删除记录
+- `POST /api/tables/{id}/records/filter` - **多字段高级筛选**
+
+### 填表任务
+- `POST /api/tasks` - 创建任务
+- `GET /api/tasks` - 获取任务列表
+- `GET /api/tasks/{id}` - 获取任务详情
+- `PUT /api/tasks/{id}` - 更新任务
+- `DELETE /api/tasks/{id}` - 删除任务
+- `GET /api/form/{shareToken}` - 移动端获取表单数据
+- `POST /api/tasks/{id}/submissions` - 提交表单
+- `GET /api/tasks/{id}/submissions` - 查看提交记录
+
+### 文件上传
+- `POST /api/upload/image` - 上传图片
+- `POST /api/upload/voice` - 上传语音
 
 ## 开发模式
 
