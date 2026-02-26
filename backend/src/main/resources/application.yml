@@ -1,0 +1,41 @@
+server:
+  port: 3000
+
+spring:
+  datasource:
+    url: jdbc:mysql://host.docker.internal:3306/chuizi?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: chuizi
+    password: chuizi
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+# 文件存储配置
+storage:
+  type: ${STORAGE_TYPE:local}  # local 或 minio
+  local:
+    path: ${STORAGE_LOCAL_PATH:/app/uploads}  # 本地存储路径
+    base-url: ${STORAGE_LOCAL_BASE_URL:http://localhost:3000/uploads}  # 访问 URL
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://minio:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+    bucket: ${MINIO_BUCKET:multitable}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: assign_uuid
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
